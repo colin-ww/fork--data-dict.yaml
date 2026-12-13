@@ -479,6 +479,57 @@ fn export_data_restricts_profiles_of_restricted_columns() {
     assert!(name["common_values"].is_null());
 }
 
+/// A struct column's fields can't carry `display` of their own, so they take
+/// the restriction of the column that holds them: their profiles keep counts
+/// but no value the data held.
+#[test]
+fn export_data_restricts_profiles_of_fields_of_a_restricted_struct() {
+    let dir = temp_dir();
+    write_nested_parquet(&dir.join("data.parquet"));
+    let dict = write_dict(
+        &dir,
+        indoc! {"
+            tables:
+              - name: animals
+                source:
+                  parquet: data.parquet
+                columns:
+                  - name: name
+                    type: string
+                    examples: [otter]
+                  - name: addr
+                    type: struct
+                    display: restricted
+                    fields:
+                      - name: zip
+                        type: string
+                        examples: [fake]
+                      - name: country
+                        type: enum
+                        values: [US, XX]
+        "},
+    );
+    let (problems, export) = export_data(&dict);
+    assert_eq!(
+        problems.status(),
+        Status::Ok,
+        "{}",
+        problems.render(common::SNAPSHOT_STYLE).join("\n")
+    );
+    let json = serde_json::to_string(&export.unwrap()).unwrap();
+    for value in ["97201", "78701"] {
+        assert!(!json.contains(value), "{value} leaked: {json}");
+    }
+    let json: serde_json::Value = serde_json::from_str(&json).unwrap();
+    let fields = &json["tables"][0]["columns"][1]["fields"];
+    let zip = &fields[0]["profile"];
+    assert_eq!(zip["distinct"]["count"], 2);
+    assert_eq!(zip["missing"], 1);
+    assert!(zip["sample_values"].is_null());
+    assert!(zip["common_values"].is_null());
+    assert!(fields[1]["profile"]["common_values"].is_null());
+}
+
 #[test]
 fn export_data_profiles_struct_fields_and_list_containers() {
     let dir = temp_dir();
