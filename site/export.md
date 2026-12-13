@@ -18,7 +18,7 @@ For a ready-made example of the `export-spec` output, each dictionary on the [ex
 
 A key with nothing to say is **omitted** rather than serialized as `null` or `[]`: keys marked `?` below may be absent, meaning the value wasn't declared (or, for a profile statistic, couldn't be established). Zeroes and falses are real data and always appear. Consumers should read absent and null interchangeably — `jq`, JavaScript property access, and optional-aware decoders already do.
 
-Prose fields — every `description`, `details`, and `todo`, and each glossary `definition` — are written as Markdown in the dictionary and arrive here rendered to HTML (any raw HTML in the source is escaped rather than passed through), so consumers can place them straight into a page without a Markdown implementation of their own.
+Prose fields — every `description`, `details`, and `todo`, and each glossary `definition` — are written as Markdown in the dictionary and arrive here rendered to HTML (any raw HTML in the source is escaped rather than passed through, and a link or image whose destination has a scheme other than `http`, `https` or `mailto`, such as `javascript:`, is pointed at `#`), so consumers can place them straight into a page without a Markdown implementation of their own.
 
 `todo` is carried wherever the spec allows it — the dataset, a table, a column or struct field, a relationship — so a consumer can show a dictionary's unfinished work in place rather than only in a validator's output, where `validate-spec` reports each one as an S31 warning. It is often a list of several tasks, since that's how `draft` writes it.
 

@@ -550,19 +550,59 @@ fn profile_sources(
 /// Render a Markdown prose field (`description`, `details`, a glossary
 /// definition) to HTML, so consumers don't need a Markdown implementation of
 /// their own. Raw HTML in the source is escaped rather than passed through,
-/// so dictionary text can't smuggle markup into a page that embeds the
-/// export.
+/// and a link or image whose destination isn't [`safe_url`] is pointed at `#`,
+/// so dictionary text can't smuggle markup or a script into a page that embeds
+/// the export.
 fn markdown_html(text: &str) -> String {
-    use pulldown_cmark::{Event, Options, Parser, html};
+    use pulldown_cmark::{Event, Options, Parser, Tag, html};
     let options = Options::ENABLE_TABLES | Options::ENABLE_STRIKETHROUGH;
     let parser = Parser::new_ext(text, options).map(|event| match event {
         Event::Html(s) => Event::Text(s),
         Event::InlineHtml(s) => Event::Text(s),
+        Event::Start(Tag::Link {
+            link_type,
+            dest_url,
+            title,
+            id,
+        }) if !safe_url(&dest_url) => Event::Start(Tag::Link {
+            link_type,
+            dest_url: "#".into(),
+            title,
+            id,
+        }),
+        Event::Start(Tag::Image {
+            link_type,
+            dest_url,
+            title,
+            id,
+        }) if !safe_url(&dest_url) => Event::Start(Tag::Image {
+            link_type,
+            dest_url: "#".into(),
+            title,
+            id,
+        }),
         other => other,
     });
     let mut out = String::new();
     html::push_html(&mut out, parser);
     out.trim_end().to_string()
+}
+
+/// Whether a link or image destination can be emitted as is: it has no scheme
+/// (a relative path, `//host/...` or `#fragment`), or its scheme is `http`,
+/// `https` or `mailto`. Anything else, `javascript:` and `data:` included, runs
+/// code or loads content when followed, which a dictionary's author, or a
+/// dictionary pulled in from elsewhere, has no business doing in a page that
+/// embeds the export. A `:` that follows a `/`, `?` or `#` belongs to a path,
+/// query or fragment rather than a scheme.
+fn safe_url(url: &str) -> bool {
+    let url = url.trim_start();
+    match url.find([':', '/', '?', '#']) {
+        Some(end) if url.as_bytes()[end] == b':' => ["http", "https", "mailto"]
+            .iter()
+            .any(|scheme| url[..end].eq_ignore_ascii_case(scheme)),
+        _ => true,
+    }
 }
 
 fn prose(text: &Option<String>) -> Option<String> {
