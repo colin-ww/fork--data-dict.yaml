@@ -2516,6 +2516,60 @@ fn assertion_withholds_only_its_restricted_column() {
     assert_snapshot!(common::diagnostic(&yaml, &rendered));
 }
 
+/// A column's name may contain a dot, so a sampled value is keyed by the
+/// column's whole name, not by whatever precedes its first dot.
+#[test]
+fn assertion_values_withheld_for_restricted_column_with_dot_in_name() {
+    let dir = temp_dir();
+    let schema = Arc::new(parse_message_type("message schema { REQUIRED INT64 p.q; }").unwrap());
+    let file = File::create(dir.join("data.parquet")).unwrap();
+    let mut writer =
+        SerializedFileWriter::new(file, schema, Arc::new(WriterProperties::builder().build()))
+            .unwrap();
+    let mut row_group = writer.next_row_group().unwrap();
+    let mut column = row_group.next_column().unwrap().unwrap();
+    column
+        .typed::<Int64Type>()
+        .write_batch(&[1, -2, 3], None, None)
+        .unwrap();
+    column.close().unwrap();
+    row_group.close().unwrap();
+    writer.close().unwrap();
+    let yaml = write_dict(
+        &dir,
+        indoc! {"
+            tables:
+              - name: t
+                source:
+                  parquet: data.parquet
+                constraints:
+                  - assert: '`p.q` > 0'
+                columns:
+                  - name: p.q
+                    type: number(quantity)
+                    range: [-1000000, 1000000]
+                    display: restricted
+        "},
+    );
+    let result = validate_data(&yaml, None);
+
+    assert!(
+        matches!(
+            result.items.as_slice(),
+            [Problem {
+                code: Some("D07"),
+                kind: ProblemKind::AssertionViolated { count: 1, rows, values, redacted: true, .. },
+                ..
+            }] if rows == &[2] && values.is_empty()
+        ),
+        "got {:?}",
+        result.items
+    );
+    let rendered = result.render(common::SNAPSHOT_STYLE).join("\n");
+    assert!(!rendered.contains("-2)"), "got {rendered}");
+    assert!(rendered.contains("values restricted"), "got {rendered}");
+}
+
 #[test]
 fn an_assertion_that_holds_is_silent() {
     let yaml = build_asserted(&[1, 2, 3], &[None, None, None], &assertion("a > 0"));
