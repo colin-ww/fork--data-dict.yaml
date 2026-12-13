@@ -201,6 +201,63 @@ fn enum_labels_survive_the_map_form() {
     assert!(columns[1].get("value_labels").is_none());
 }
 
+/// Prose is Markdown rendered to HTML for a page to embed, so raw HTML is
+/// escaped and a link can't carry a script: a destination with a scheme other
+/// than `http`, `https` or `mailto` is pointed at `#`, however it is spelled.
+#[test]
+fn prose_links_cannot_carry_a_script() {
+    let json: serde_json::Value = serde_json::from_str(&export_json(indoc! {r#"
+        $version: "0.1.0"
+        $learn_more: http://data-dict.tidyverse.org/
+        description: |
+          [a](javascript:alert(1)) [b](JavaScript:alert(1)) [c](  javascript:alert(1))
+          [d](&#106;avascript:alert(1)) <javascript:alert(1)> [e](data:text/html,x)
+          ![f](javascript:alert(1)) [g](vbscript:x)
+          <b>raw</b>
+        details: |
+          [ok](https://example.com/a?b=c:d) [rel](docs/page.md) [frag](#top)
+          [mail](mailto:x@example.com) [slash](/a:b) <https://example.com/x>
+        tables:
+          - name: t
+            columns:
+              - name: x
+                type: number(id)
+                examples: [1]
+    "#}))
+    .unwrap();
+
+    let description = json["description"].as_str().unwrap();
+    for attribute in ["href=\"", "src=\""] {
+        assert_eq!(
+            description.matches(attribute).count(),
+            description.matches(&format!("{attribute}#\"")).count(),
+            "{description}"
+        );
+    }
+    assert!(!description.contains("<b>"), "{description}");
+    assert_eq!(
+        description.matches("href=\"#\"").count(),
+        7,
+        "{description}"
+    );
+    assert!(
+        description.contains("<img src=\"#\" alt=\"f\""),
+        "{description}"
+    );
+
+    let details = json["details"].as_str().unwrap();
+    for kept in [
+        "href=\"https://example.com/a?b=c:d\"",
+        "href=\"docs/page.md\"",
+        "href=\"#top\"",
+        "href=\"mailto:x@example.com\"",
+        "href=\"/a:b\"",
+        "href=\"https://example.com/x\"",
+    ] {
+        assert!(details.contains(kept), "{kept} missing from {details}");
+    }
+}
+
 /// A `todo` exports wherever the spec allows one — the dataset, a table, a
 /// column, a struct field, a relationship — rendered from Markdown like the
 /// other prose, so the list form `draft` writes arrives as a list. A level
