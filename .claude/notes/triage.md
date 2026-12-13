@@ -1,0 +1,43 @@
+# Triage
+
+Base: `main` at 2c3a081. Repo: https://github.com/colin-ww/fork--data-dict.yaml. All PRs target fork `main`, are independent, and merge cleanly together (checked on a throwaway branch: `cargo test --workspace` and `cargo fmt --check` pass).
+
+## Suggested order
+
+1. **A. Privacy** (the restricted-column invariant is the repo's strongest promise): PR #1, PR #8, PR #2, then decide issue #7.
+2. **B. Spec/implementation drift** (needs a human decision on the spec): issues #5, #6.
+3. **C. Robustness**: PR #3, PR #9.
+4. **D. Docs**: PR #4.
+
+## A. Privacy and security
+
+| # | Kind | What | Status |
+|---|---|---|---|
+| [#1](https://github.com/colin-ww/fork--data-dict.yaml/pull/1) | PR `claude/fix-restricted-dotted-column` | A restricted column named `a.b` leaked in D07 samples, `--json` and `render-report`: `restrict_assertion_values` split the path on the first `.`. Regression test fails before, passes after. | open |
+| [#8](https://github.com/colin-ww/fork--data-dict.yaml/pull/8) | PR `claude/fix-restricted-struct-field-profiles` | Fields of a restricted struct column kept `sample_values`/`common_values` in `export-data` and `render-spec`. Now restricted via the root column. | open |
+| [#2](https://github.com/colin-ww/fork--data-dict.yaml/pull/2) | PR `claude/fix-unsafe-link-urls` | Prose markdown `[x](javascript:…)` and images became live `href`/`src` in rendered HTML. Unsafe schemes now map to `#`; `site/export.md` updated. | open |
+| [#7](https://github.com/colin-ww/fork--data-dict.yaml/issues/7) | issue | D05 prints foreign-key values that reference a restricted primary key; `export-data` / `render-spec` also show the unmarked child column's profile values. Needs a decision (propagate restriction? withhold?) and spec text. | open |
+
+## B. Spec and implementation drift
+
+| # | Kind | What |
+|---|---|---|
+| [#5](https://github.com/colin-ww/fork--data-dict.yaml/issues/5) | issue | The spec promises RE2 and "exact" regex results; the implementation uses Rust's `regex` with Unicode `\w \d \s \b`, rejects `\Q..\E`, accepts class intersection. `expression-execution.md` claims polars is exact (it uses Rust regex too). `UPPER('Straße')` also differs from DuckDB. Options in the issue; needs sign-off. |
+| [#6](https://github.com/colin-ww/fork--data-dict.yaml/issues/6) | issue | `columns: []` validates, but `dev-validation.md` S63 names "a table with no columns" as an example. `tables: []` is also accepted. Leaning `minItems: 1`. |
+
+## C. Robustness
+
+| # | Kind | What |
+|---|---|---|
+| [#3](https://github.com/colin-ww/fork--data-dict.yaml/pull/3) | PR `claude/fix-load-bom-and-errors` | A UTF-8 BOM broke parsing; I/O and parse errors from `load`/`load_str` did not name the file. |
+| [#9](https://github.com/colin-ww/fork--data-dict.yaml/pull/9) | PR `claude/fix-dd-install-dest` | R `dd_install(dest=)` failed when the destination's parent did not exist, and blamed the default cache dir. Creates the parent; error names `dest`. |
+
+## D. Docs
+
+| # | Kind | What |
+|---|---|---|
+| [#4](https://github.com/colin-ww/fork--data-dict.yaml/pull/4) | PR `claude/fix-doc-drift` | Broken anchors in `spec.md`/`validate.md` (verified by a Quarto render); `site/validation.md` renamed to `dev-validation.md` in comments and one test; AGENTS.md lists four crates and no longer mentions a nonexistent `types parquet`; fixtures path. Comments and docs only. |
+
+## Not filed (see general-code-review.md)
+
+Unsure or nice-to-have: multi-document YAML, merge keys, R `yaml` 1.1 vs 1.2, CI without fmt/clippy, `draft` copying values into `examples`, and the rest of that list.

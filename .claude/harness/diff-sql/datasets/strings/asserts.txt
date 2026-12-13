@@ -1,0 +1,98 @@
+MOD(n, 4) = 0
+MOD(n, -4) = 0
+MOD(n, 4) >= 0
+MOD(f, 0.3) = 0
+ROUND(n / 2) = n / 2
+ROUND(f) = f
+ROUND(f, 1) = f
+ROUND(f, 2) = f
+ROUND(n, -1) = n
+ROUND(n / 4, 0) = n / 4
+FLOOR(n / 4) = n / 4
+CEIL(-n / 4) = -n / 4
+f + 0.1 = 0.3
+f * 3 = 0.9
+n / 2 = FLOOR(n / 2)
+s LIKE 'a.b'
+s LIKE 'a_b'
+s LIKE '%b'
+s LIKE '%a%b%'
+s LIKE ''
+s LIKE '%'
+u LIKE 'a\%b'
+u LIKE 'a$%b'
+s SIMILAR TO 'a.b'
+s SIMILAR TO 'a|z'
+s SIMILAR TO 'a\.b'
+s SIMILAR TO '[a-z]+'
+s SIMILAR TO '(?i)a.b'
+s SIMILAR TO '\w+'
+s SIMILAR TO '.'
+s < 'b'
+s > 'A'
+s <= 'ü'
+s >= 'a.b'
+MIN(s) = 'A.B'
+MAX(s) = 'ü'
+LOWER(s) = s
+UPPER(s) = s
+LENGTH(u) = 1
+LENGTH(u) = 2
+LENGTH(s) = 3
+TRIM(u) = u
+LENGTH(TRIM(u)) = 1
+TRIM(s) = s
+STARTS_WITH(s, '')
+STARTS_WITH(u, 'a')
+ENDS_WITH(s, 'b')
+ENDS_WITH(s, '')
+d + interval(1, days) > '2024-03-01T00:00:00'
+d - interval(1, weeks) < '2024-01-01T00:00:00'
+ts + interval(0.5, seconds) > '2024-03-01T00:00:00'
+ts + interval(1.5, hours) < '2024-03-01T00:00:00'
+ts - interval(90, minutes) < d
+ts = '2024-02-29T12:00:00.5'
+ts = '2024-02-29T12:00:00'
+d = '2024-02-29'
+ts BETWEEN '2024-01-01T00:00:00' AND '2024-12-31T23:59:59'
+d IN ('2024-01-31', '2024-02-29')
+d NOT IN ('2024-01-31', '2024-02-29')
+n IN (7, -7, 0)
+n NOT IN (7, -7, NULL)
+f IN (0.5, 0.3)
+f = 0.3
+n = 7.0
+n / 7 = 1
+COUNT_DISTINCT(u) = 8
+COUNT_DISTINCT(s) = 8
+COUNT_DISTINCT(f) = 8
+COUNT_DISTINCT(d) = 7
+MIN(d) = '0001-01-01'
+MAX(d) = '9999-12-31'
+MAX(ts) = '9999-12-31T23:59:59'
+MIN(ts) = d
+SUM(n) = 12
+SUM(f) > 0
+AVG(n) = 1.5
+AVG(f) > 0
+MIN(f) > 0
+MAX(n) = 15
+SUM(n) / ROW_COUNT() = 1.5
+ANY(b) AND NOT ALL(b)
+COUNT(b) = 7
+COUNT(d) = ROW_COUNT()
+NOT (b AND n > 0)
+b IS NULL OR n > 0
+(b OR NULL) AND n > 0
+NOT b OR NULL
+CASE WHEN n > 5 THEN s ELSE u END = s
+CASE WHEN n > 5 THEN n WHEN n < -5 THEN -n ELSE 0 END > 0
+n BETWEEN 10 AND -10
+n NOT BETWEEN -10 AND 10
+f BETWEEN 0.1 AND 1
+n * 1000000000000 > 0
+ABS(n) = n
+ABS(f) = f
+-n = n
+-(-n) = n
+NOT NOT b

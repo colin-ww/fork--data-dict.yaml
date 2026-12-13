@@ -1,0 +1,87 @@
+n > 0
+n BETWEEN -5 AND 10
+f > 1
+f >= 0 OR f IS NULL
+f = f
+IS_NAN(f)
+IS_FINITE(f)
+f / 0 > 1
+n / 2 > 1
+MOD(n, 3) = 0
+MOD(n, -3) = 0
+MOD(f, 2) = 0
+ROUND(f) = 2
+ROUND(f, 1) = f
+ROUND(n, -1) = n
+FLOOR(f) = 1
+CEIL(f) = 2
+ABS(n) > 2
+n * 2 > 0
+n + 1 > 0
+-n < 0
+s LIKE 'h%'
+s LIKE '%_%'
+s LIKE '_e%'
+s LIKE 'a\_b%'
+s NOT LIKE 'H%'
+LOWER(s) = 'hello'
+UPPER(u) = 'STRASSE'
+LOWER(u) = 'straße'
+UPPER(u) = u
+LENGTH(u) > 3
+LENGTH(s) = 5
+LENGTH(u) = 1
+TRIM(u) = u
+STARTS_WITH(s, 'H')
+ENDS_WITH(s, 'o')
+s SIMILAR TO 'h.*'
+s SIMILAR TO '(?i)h.*'
+s IN ('hello', 'World')
+s IN ('hello', 'World', NULL)
+s NOT IN ('hello', NULL)
+s NOT IN ('hello')
+s = 'hello'
+s != 'hello'
+s < 'b'
+s >= 'World'
+d > '2000-01-01'
+d >= '2024-01-31'
+d + interval(1, days) > ts
+d + interval(1, days) > '2024-02-01T00:00:00'
+ts > '2000-01-01T00:00:00'
+ts - interval(2, hours) < '2024-01-31T08:00:00'
+ts < NOW()
+d < NOW()
+d < NOW() - interval(1, weeks)
+b
+NOT b
+b AND n > 0
+b OR n > 0
+CASE WHEN b THEN n > 0 ELSE n < 0 END
+CASE WHEN n > 100 THEN TRUE END
+n IS NULL
+n IS NOT NULL
+id < 100 AND n > -1000
+COUNT(n) >= 6
+COUNT(n) = ROW_COUNT()
+COUNT_DISTINCT(s) = 6
+COUNT_DISTINCT(f) = 5
+MIN(n) < 0
+MAX(n) < 100
+MAX(f) > 1
+MIN(f) < 0
+MIN(s) = 'World'
+MAX(s) = 'hello'
+MIN(d) = '1969-12-31'
+MAX(ts) < '2025-01-01T00:00:00'
+SUM(id) = 21
+SUM(n) > 0
+AVG(id) = 3.5
+AVG(f) > 0
+AVG(n) > 0
+ANY(b)
+ALL(b)
+ANY(n > 100)
+ROW_COUNT() = 6
+SUM(f) > 0
+MAX(f) = 1
