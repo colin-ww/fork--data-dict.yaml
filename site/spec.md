@@ -9,7 +9,7 @@ The metadata keys are:
 * `$version` (required): the version of the `data-dict.yaml` spec the document conforms to. Currently `0.1.0`. While the spec is pre-1.0, breaking changes are expected, but once the spec stabilises at 1.0, breaking changes will always increment at least the minor version.
 * `$learn_more` (optional, but recommended): a URL where readers can learn about the `data-dict.yaml` format, so that people and tools meeting the file for the first time can find out what it is. Use <https://data-dict.tidyverse.org/>. Omitting it is valid, but a validator will emit a warning rather than an error (see [Validation](validate.md)).
 
-The descriptive keys — `name`, `label`, `description`, and `details` — identify and document the dataset as a whole. All four are optional here, and work the same way at every level of the dictionary; see [Name, label, description & details](#name-label-description--details) for their full meaning. For the dataset, `name` is a terse identifier (e.g. `foodbank`) and `label` its human-readable title.
+The descriptive keys — `name`, `label`, `description`, and `details` — identify and document the dataset as a whole. All four are optional here, and work the same way at every level of the dictionary; see [Name, label, description & details](#name-label-description-details) for their full meaning. For the dataset, `name` is a terse identifier (e.g. `foodbank`) and `label` its human-readable title.
 
 The dataset may also carry an optional `origin` key: a link to the code that produced it (see [Origin](#origin)). The same key is available on each table.
 
@@ -29,7 +29,7 @@ The content keys all hold the actual information about the data:
 `tables` is a list that describes each table in the dataset. Each table represents a rectangle of data with observations in the rows and variables in the columns. Each table has the following properties:
 
 * `name` (required): the table's name. Used to match the table to the underlying data and to refer to it from `relationships`. Must be non-empty and unique within the dictionary.
-* `label`, `description`, `details`: human-readable documentation for the table; see [Name, label, description & details](#name-label-description--details). A good table description answers at least two questions — **what's the grain?** (what does a row represent, e.g. "each row is a food item") and **what's the population?** (what's been included or filtered out, e.g. "only completed orders from 2020 onwards").
+* `label`, `description`, `details`: human-readable documentation for the table; see [Name, label, description & details](#name-label-description-details). A good table description answers at least two questions — **what's the grain?** (what does a row represent, e.g. "each row is a food item") and **what's the population?** (what's been included or filtered out, e.g. "only completed orders from 2020 onwards").
 * `source`: ways to access the data. Optional at the spec level, so you can draft a dictionary before its data exists, but required to validate against data (see [Validation](validate.md)).
 * `origin`: a link to the code or pipeline that produced this table's data; see [Origin](#origin).
 * `columns` (required): an ordered list of column metadata.
@@ -109,7 +109,7 @@ Each entry in the `columns` list is a column descriptor. Columns are matched to 
 Each descriptor has the following properties:
 
 * `name` (required): column name. Used to match the descriptor to a column in the underlying data. Must be non-empty and unique within a table.
-* `label`, `description`, `details`: human-readable documentation for the column; see [Name, label, description & details](#name-label-description--details).
+* `label`, `description`, `details`: human-readable documentation for the column; see [Name, label, description & details](#name-label-description-details).
 * `type`: the column's data type (see [Types](#types)). Should match (approximately) the underlying data type. Optional — see below.
 * `constraints`: a list of column-level constraints (see [Column constraints](#column-constraints)).
 * `display`: controls whether the column should appear in user-facing output (see [Display](#display)).
@@ -301,7 +301,7 @@ The structural constraints are:
 
 Note that `values` (see [Types](#types)) implies a constraint (every value in the column must be one of the values), but `range` does not. 
 
-`unique`, `primary_key`, `foreign_key` are not valid on `list` or `struct` columns, and constraints belong to columns; fields within a `struct` can't carry them (see [Struct fields](#struct-fields)). How validation checks each constraint against the data is described in [Validation](validate.md#what-data-validation-checks).
+`unique`, `primary_key`, `foreign_key` are not valid on `list` or `struct` columns, and constraints belong to columns; fields within a `struct` can't carry them (see [Struct fields](#struct-fields)). How validation checks each constraint against the data is described in [Validation](validate.md#named-constraints).
 
 ### Assertions
 
@@ -333,14 +333,14 @@ Assertions are documented in detail in [Validation](validate.md#assertions): wha
 
 ### Definitions
 
-A table's `definitions` property is a list of named expressions — the metrics, filters, and derivations that consumers should reuse rather than reinvent. Where a [constraint](#table-constraints) states something that must hold of the data, a definition states something that can be computed from it.
+A table's `definitions` property is a list of named expressions — the metrics, filters, and derivations that consumers should reuse rather than reinvent. Where a [constraint](#assertions) states something that must hold of the data, a definition states something that can be computed from it.
 
 Each entry is a map with:
 
 * `name` (required): the definition's name. Must be non-empty and unique within the table. Definitions and columns share a namespace: a definition's name must not match any column name in the same table.
 * `expr` (required): an expression in the [expression language](expressions.md), or [written in another language](validate.md#expression-languages) and read into it. Unlike an assertion, it need not be boolean.
 * `language`: the language `expr` is written in; see [Expression languages](validate.md#expression-languages). Omitted, it is `sql`.
-* `label`, `description`, `details`: human-readable documentation for the definition; see [Name, label, description & details](#name-label-description--details).
+* `label`, `description`, `details`: human-readable documentation for the definition; see [Name, label, description & details](#name-label-description-details).
 * `todo`: a note of work that remains before the definition is complete; see [Todo](#todo).
 
 The kind of a definition is read off the expression's type and [shape](expressions.md#shapes):

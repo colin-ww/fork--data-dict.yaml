@@ -1,7 +1,7 @@
 //! Core library for the `data-dict.yaml` specification.
 //!
 //! Validation happens at three levels — [`validate_spec`], [`validate_meta`],
-//! [`validate_data`] — each a strict superset of the last; `site/validation.md`
+//! [`validate_data`] — each a strict superset of the last; `site/dev-validation.md`
 //! defines them and their `S##`/`M##`/`D##` checks.
 //!
 //! Every level reports its findings as a single [`ProblemSet`]: one vector of

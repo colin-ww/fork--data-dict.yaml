@@ -180,7 +180,7 @@ fn format_time_unit(unit: TimeUnit) -> &'static str {
 }
 
 /// Whether a column's values can be compared for the uniqueness checks (D02) —
-/// see the "comparable types" section of `site/validation.md`. Arrow decoding
+/// see the "comparable types" section of `site/dev-validation.md`. Arrow decoding
 /// settles most representation questions (decimals arrive as numeric values,
 /// 16-bit floats as floats, INT96 as timestamps); floats are additionally
 /// canonicalized before hashing. `Incomparable` carries a short slug naming the
@@ -247,7 +247,7 @@ fn parquet_type_to_dict_type(field: &Type) -> String {
     let info = field.get_basic_info();
 
     // A repeated field with no LIST wrapper is the legacy two-level list
-    // encoding: the field itself is the element (see site/validation.md,
+    // encoding: the field itself is the element (see site/dev-validation.md,
     // "Nested Parquet types").
     if info.has_repetition() && info.repetition() == Repetition::REPEATED {
         return format!("list({})", parquet_element_type(field));

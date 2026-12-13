@@ -52,7 +52,7 @@ An `enum`'s [`values`](spec.md#representative-values) act as a constraint too: e
 
 ### Assertions {#assertions}
 
-The named constraints are extremely important, but also quite coarse. There's a wider range of facts you might want to state about the data, so data-dict supplements these constraints with a flexible expression syntax that can apply to an individual [column](spec.md#column-constraints) or to multiple columns within a [table](spec.md#table-constraints):
+The named constraints are extremely important, but also quite coarse. There's a wider range of facts you might want to state about the data, so data-dict supplements these constraints with a flexible expression syntax that can apply to an individual [column](spec.md#column-constraints) or to multiple columns within a [table](spec.md#assertions):
 
 ```yaml
 tables:

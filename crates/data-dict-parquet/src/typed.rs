@@ -7,7 +7,7 @@
 //! Asking for a type is also asking whether the data can supply it.
 //! [`decodable`] answers that from the footer alone, before anything is read,
 //! so a caller can report a column it can't use rather than discovering it
-//! mid-scan (data-dict reports it as `D08`; see `site/validation.md`).
+//! mid-scan (data-dict reports it as `D08`; see `site/dev-validation.md`).
 
 use std::path::Path;
 use std::sync::Arc;

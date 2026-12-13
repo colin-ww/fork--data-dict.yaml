@@ -1,4 +1,4 @@
-//! Metadata-level validation, the `M##` checks (see `site/validation.md`).
+//! Metadata-level validation, the `M##` checks (see `site/dev-validation.md`).
 //!
 //! [`validate_meta`] is the entry point; [`meta_issues`] is the reusable core
 //! that the data level ([`crate::validate_data`]) runs before its own value checks.

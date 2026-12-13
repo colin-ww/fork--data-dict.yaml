@@ -1,6 +1,6 @@
 //! Value canonicalization and hashable key forms, shared by the uniqueness
 //! (D02) and foreign-key (D05) checks. See the "comparable types" section of
-//! `site/validation.md` for the equality rules implemented here.
+//! `site/dev-validation.md` for the equality rules implemented here.
 
 use arrow_array::cast::AsArray;
 use arrow_array::types::{
