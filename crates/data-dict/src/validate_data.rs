@@ -1,4 +1,4 @@
-//! Data-level validation, the `D##` checks (see `site/validation.md`).
+//! Data-level validation, the `D##` checks (see `site/dev-validation.md`).
 //!
 //! [`validate_data`] is the entry point; `value_issues` is the value-checking
 //! core it runs after the metadata checks ([`crate::validate_meta`]).
@@ -336,7 +336,7 @@ fn value_issues(
     }
 
     // Uniqueness (D02) compares values by their physical encoding, which is only
-    // sound for comparable types (see `site/validation.md`). A column whose type
+    // sound for comparable types (see `site/dev-validation.md`). A column whose type
     // can't be compared is skipped with a D03 warning rather than checked wrongly.
     let barriers = data_dict_parquet::uniqueness_barriers(parquet_path)?;
     let mut uniqueness = Vec::new();

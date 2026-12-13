@@ -3,7 +3,7 @@
 //! Prefer inline YAML (an `indoc!` body passed to one of the `dict` helpers,
 //! which prepend the boilerplate `$version`/`$learn_more` header) so each
 //! case's shape sits next to its assertions. Reserve fixture files under
-//! `tests/fixtures/{valid,invalid,spec}/` for the few cases too long to read
+//! `tests/fixtures/spec/` for the few cases too long to read
 //! inline — chiefly the multi-table relationship checks (S01–S06). Those
 //! fixtures double as runnable CLI inputs:
 //!
@@ -3251,7 +3251,7 @@ fn an_unknown_language_is_rejected_structurally() {
                 language: perl
     "#});
     // The structural checks render with the validator's own codes; `Q-1-12` is
-    // the `S62` of `site/validation.md`.
+    // the `S62` of `site/dev-validation.md`.
     diagnostic.assert_contains(&["Q-1-12", "language"]);
     #[cfg(unix)]
     assert_snapshot!(diagnostic);

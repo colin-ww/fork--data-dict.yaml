@@ -5,7 +5,7 @@
 //! then streams the child column probing membership. Nulls are exempt on both
 //! sides (a null foreign key references nothing). The two columns need not
 //! share a physical representation: both sides are cast to a common comparison
-//! type derived from the comparable-type semantics of `site/validation.md`,
+//! type derived from the comparable-type semantics of `site/dev-validation.md`,
 //! and when no common form exists, nothing can match. If either column's type
 //! can't be compared at all the check is skipped and reported as D06.
 

@@ -814,7 +814,7 @@ fn the_page_carries_the_check_catalogue() {
     assert!(output.status.success());
     let html = std::fs::read_to_string(dir.join("report.html")).unwrap();
     assert!(html.contains(r#"<script type="application/json" id="checks">"#));
-    // The name comes from validation.md's own table, so this pins the parse.
+    // The name comes from dev-validation.md's own table, so this pins the parse.
     assert!(html.contains("Duplicate values"), "D02's name is missing");
     assert!(html.contains("Value outside enum"), "D04's name is missing");
 }

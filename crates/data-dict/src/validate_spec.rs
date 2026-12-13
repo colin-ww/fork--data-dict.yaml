@@ -1,4 +1,4 @@
-//! Spec-level validation, the `S##` checks (see `site/validation.md`).
+//! Spec-level validation, the `S##` checks (see `site/dev-validation.md`).
 //!
 //! [`validate_spec`] runs two internal passes — a split not surfaced in the CLI:
 //!

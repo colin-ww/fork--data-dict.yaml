@@ -60,10 +60,11 @@ To review/accept insta snapshots: `cargo insta review`.
 
 ## Crate architecture
 
-Rust workspace with three crates:
+Rust workspace with four crates:
 
 - `crates/data-dict/` — core library: YAML parsing, spec validation, lowering to typed model, and semantic checks. All logic lives here.
-- `crates/data-dict-cli/` — thin CLI wrapper (`validate-spec` / `validate-meta` / `validate-data`, plus `types parquet`). Keep it thin.
+- `crates/data-dict-cli/` — thin CLI wrapper (`validate-spec` / `validate-meta` / `validate-data`, `export-*`, `render-*`, `describe`, `draft`, `translate`, and the `spec` / `skill-*` printers). Keep it thin.
+- `crates/data-dict-lsp/` — language server for editing `data-dict.yaml`, behind the CLI's `lsp` feature.
 - `crates/data-dict-parquet/` — reads Parquet file schemas and maps column types to data-dict types.
 
 ### Validation levels
@@ -80,7 +81,7 @@ Implementation, one module per level (entry points re-exported at the crate root
 
 Every level reports through one vocabulary in `problem.rs`: a `Problem` (a `code`, `severity`, `message`, optional `expected`/`column`/`hint`/`span`, and a flattened `ProblemKind` tag covering pre-flight, spec, metadata, and data findings alike) and a `ProblemSet` (one vector of them plus the `SourceContext` for rendering). `serde` derives the JSON wire format directly; there is no separate error type. "Fatal" is not a field — a level pushes its problems and returns early to stop the run, and the meta/data levels descend only while `ProblemSet::has_errors()` is false. `Level`, the `select_tables` helper, and the `compare_dataset`/`read_parquet` driver live in `lib.rs`. Each level's entry point drives its own flow (no central dispatcher).
 
-Test fixtures for the spec rules are in `crates/data-dict/tests/fixtures/{valid,invalid,spec}/`. Each fixture has a `# expected: ...` header documenting the intended outcome. Integration tests mirror the levels: `tests/validate_spec.rs` / `validate_meta.rs` / `validate_data.rs`.
+Test fixtures for the spec rules are in `crates/data-dict/tests/fixtures/spec/`. Each fixture has a `# expected: ...` header documenting the intended outcome. Integration tests mirror the levels: `tests/validate_spec.rs` / `validate_meta.rs` / `validate_data.rs`.
 
 Every test that asserts a diagnostic error or warning must also include a snapshot assertion:
 
