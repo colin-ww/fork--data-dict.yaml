@@ -16,6 +16,7 @@ import hashlib
 import io
 import posixpath
 import re
+import stat
 import struct
 import sys
 import tarfile
@@ -238,7 +239,9 @@ def build_wheel(
     with zipfile.ZipFile(path, "w", zipfile.ZIP_DEFLATED) as zf:
         for name, data, mode in payload:
             info = zipfile.ZipInfo(name, date_time=ZIP_TIMESTAMP)
-            info.external_attr = mode << 16
+            # pip keeps the exec bit only when the mode carries the regular-file
+            # type bits too (S_IFREG), not just the permission bits.
+            info.external_attr = (stat.S_IFREG | mode) << 16
             info.create_system = 3  # Unix, so the mode above is honoured
             info.compress_type = zipfile.ZIP_DEFLATED
             zf.writestr(info, data)
