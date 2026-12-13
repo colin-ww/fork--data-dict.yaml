@@ -717,9 +717,18 @@ fn build_column(
         .as_ref()
         .map(representation_labels)
         .unwrap_or_default();
+    // A field carries no `display` of its own, so it takes the restriction of
+    // the column it sits under (`prefix` starts at that column).
+    let restricted = |col: &Column| col.display.as_deref() == Some("restricted");
+    let under_restricted = prefix.first().is_some_and(|root| {
+        table
+            .columns
+            .iter()
+            .any(|col| col.name.value == *root && restricted(col))
+    });
     let mut profile = profiles.remove(&path.join("."));
     if let Some(profile) = &mut profile {
-        if col.display.as_deref() == Some("restricted") {
+        if restricted(col) || under_restricted {
             profile.restrict();
         } else if !values.is_empty() {
             profile.drop_samples();
