@@ -49,3 +49,9 @@ python3 .claude/harness/diff-sql/diff_sql.py            # needs the duckdb CLI
 python3 .claude/harness/linkcheck.py
 bash .claude/harness/cli-probes.sh
 ```
+
+## Follow-up (same day)
+
+- Checked the user's dotfiles setup script (colin-ww/dotfiles, read only): it chmods PyPI-installed binaries because pip drops the exec bit of `data-dict-yaml` 0.0.3. Reproduced (pip 24.0: `-rw-r--r--`; uv: `-rwxr-xr-x`), fixed in PR #10. `pipx` not tested (uses pip, so probably affected).
+- `dd_install()` on main downloads, checksums and runs the real 0.0.3 binary on Linux x86-64 (not tested on macOS/Windows/ARM).
+- Upstream history: 50 commits, 2026-08-10 to 2026-11-26, mostly two Posit authors; 4 carry a Claude co-author trailer.

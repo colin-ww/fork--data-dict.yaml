@@ -6,8 +6,8 @@ Base: `main` at 2c3a081. Repo: https://github.com/colin-ww/fork--data-dict.yaml.
 
 1. **A. Privacy** (the restricted-column invariant is the repo's strongest promise): PR #1, PR #8, PR #2, then decide issue #7.
 2. **B. Spec/implementation drift** (needs a human decision on the spec): issues #5, #6.
-3. **C. Robustness**: PR #3, PR #9.
-4. **D. Docs**: PR #4.
+3. **C. Robustness**: PR #10 (wheel exec bit; most user-visible), PR #3, PR #9.
+4. **D. Docs**: PR #4, issue #11.
 
 ## A. Privacy and security
 
@@ -30,12 +30,14 @@ Base: `main` at 2c3a081. Repo: https://github.com/colin-ww/fork--data-dict.yaml.
 | # | Kind | What |
 |---|---|---|
 | [#3](https://github.com/colin-ww/fork--data-dict.yaml/pull/3) | PR `claude/fix-load-bom-and-errors` | A UTF-8 BOM broke parsing; I/O and parse errors from `load`/`load_str` did not name the file. |
+| [#10](https://github.com/colin-ww/fork--data-dict.yaml/pull/10) | PR `claude/fix-wheel-exec-bit` | `pip install data-dict-yaml` leaves the binary non-executable: `make_wheels.py` stores mode `0o755` without the regular-file bit, which pip requires (uv doesn't). The unit test pinned the buggy value. Found via the user's dotfiles `setup.sh`, which chmods as a workaround; reproduced with pip 24.0 vs uv. Needs a new release to help pip users. |
 | [#9](https://github.com/colin-ww/fork--data-dict.yaml/pull/9) | PR `claude/fix-dd-install-dest` | R `dd_install(dest=)` failed when the destination's parent did not exist, and blamed the default cache dir. Creates the parent; error names `dest`. |
 
 ## D. Docs
 
 | # | Kind | What |
 |---|---|---|
+| [#11](https://github.com/colin-ww/fork--data-dict.yaml/issues/11) | issue | `r/README.md` still has the template `install.packages("testthat")` block and doesn't say the CLI must be installed separately. Wording left to maintainers (CRAN status unknown). |
 | [#4](https://github.com/colin-ww/fork--data-dict.yaml/pull/4) | PR `claude/fix-doc-drift` | Broken anchors in `spec.md`/`validate.md` (verified by a Quarto render); `site/validation.md` renamed to `dev-validation.md` in comments and one test; AGENTS.md lists four crates and no longer mentions a nonexistent `types parquet`; fixtures path. Comments and docs only. |
 
 ## Not filed (see general-code-review.md)
