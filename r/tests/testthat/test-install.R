@@ -47,3 +47,35 @@ test_that("dd_install downloads a working binary", {
   expect_true(file.exists(path))
   expect_match(system2(path, "--version", stdout = TRUE), "^data-dict ")
 })
+
+test_that("dd_install creates the directory of a custom `dest`", {
+  skip_on_os("windows")
+  folder <- paste0("data-dict-cli-", dd_target())
+  asset <- paste0(folder, ".tar.xz")
+
+  stage <- withr::local_tempdir()
+  dir.create(file.path(stage, folder))
+  writeLines("#!/bin/sh", file.path(stage, folder, "data-dict"))
+  release <- withr::local_tempdir()
+  downloads <- file.path(release, "latest", "download")
+  dir.create(downloads, recursive = TRUE)
+  archive <- file.path(downloads, asset)
+  withr::with_dir(
+    stage,
+    utils::tar(archive, folder, compression = "xz", tar = "internal")
+  )
+  writeLines(
+    paste0(cli::hash_file_sha256(archive), "  ", asset),
+    paste0(archive, ".sha256")
+  )
+  local_mocked_bindings(base_url = paste0("file://", release))
+
+  cache <- withr::local_tempdir()
+  withr::local_envvar(R_USER_CACHE_DIR = file.path(cache, "cache"))
+  dest <- file.path(withr::local_tempdir(), "new", "bin", "data-dict")
+
+  expect_equal(dd_install(dest = dest, quiet = TRUE), dest)
+  expect_true(file.exists(dest))
+  # The default location is not touched when installing somewhere else.
+  expect_false(dir.exists(dd_dir()))
+})
