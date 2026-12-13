@@ -3256,3 +3256,24 @@ fn an_unknown_language_is_rejected_structurally() {
     #[cfg(unix)]
     assert_snapshot!(diagnostic);
 }
+
+// --- loading ---------------------------------------------------------------
+
+/// A byte order mark, which Windows editors prepend, isn't part of the first
+/// key.
+#[test]
+fn a_byte_order_mark_is_ignored() {
+    let path = raw("\u{feff}$version: \"0.1.0\"\n$learn_more: http://data-dict.tidyverse.org/\n");
+    assert_clean(path);
+}
+
+/// A document that can't be read or parsed names the file, since the message
+/// is all a run that never got as far as a location has to go on.
+#[test]
+fn an_unreadable_document_names_the_file() {
+    let missing = common::temp_dir().join("absent.yaml");
+    assert_invalid(missing, &["absent.yaml", "No such file"]);
+
+    let empty = raw("");
+    assert_invalid(empty, &["dict.yaml", "No YAML document found"]);
+}

@@ -99,11 +99,16 @@ pub fn validate_spec_str(content: &str, filename: &str) -> ProblemSet {
 /// `Err(problems)` carries a pre-flight failure (I/O, unparseable YAML, or a
 /// document the schema rejects) for which no document could be produced.
 pub(crate) fn load(path: &Path) -> Result<(ProblemSet, YamlWithSourceInfo), ProblemSet> {
+    let filename = path.display().to_string();
     let content = match std::fs::read_to_string(path) {
         Ok(content) => content,
-        Err(e) => return Err(ProblemSet::from_preflight(ProblemKind::Io, e.to_string())),
+        Err(e) => {
+            return Err(ProblemSet::from_preflight(
+                ProblemKind::Io,
+                format!("{filename}: {e}"),
+            ));
+        }
     };
-    let filename = path.display().to_string();
     load_str(&content, &filename)
 }
 
@@ -113,12 +118,15 @@ pub(crate) fn load_str(
     content: &str,
     filename: &str,
 ) -> Result<(ProblemSet, YamlWithSourceInfo), ProblemSet> {
+    // A byte order mark (Windows editors add one) would otherwise read as part
+    // of the first key.
+    let content = content.strip_prefix('\u{feff}').unwrap_or(content);
     let doc = match quarto_yaml::parse_file(content, filename) {
         Ok(doc) => doc,
         Err(e) => {
             return Err(ProblemSet::from_preflight(
                 ProblemKind::Parse,
-                e.to_string(),
+                format!("{filename}: {e}"),
             ));
         }
     };
