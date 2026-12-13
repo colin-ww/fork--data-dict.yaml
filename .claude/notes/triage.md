@@ -7,7 +7,7 @@ Base: `main` at 2c3a081. Repo: https://github.com/colin-ww/fork--data-dict.yaml.
 1. **A. Privacy** (the restricted-column invariant is the repo's strongest promise): PR #1, PR #8, PR #2, then decide issue #7.
 2. **B. Spec/implementation drift** (needs a human decision on the spec): issues #5, #6.
 3. **C. Robustness**: PR #10 (wheel exec bit; most user-visible), PR #3, PR #9.
-4. **D. Docs**: PR #4, issue #11.
+4. **D. Docs**: PR #4, PR #12.
 
 ## A. Privacy and security
 
@@ -37,7 +37,7 @@ Base: `main` at 2c3a081. Repo: https://github.com/colin-ww/fork--data-dict.yaml.
 
 | # | Kind | What |
 |---|---|---|
-| [#11](https://github.com/colin-ww/fork--data-dict.yaml/issues/11) | issue | `r/README.md` still has the template `install.packages("testthat")` block and doesn't say the CLI must be installed separately. Wording left to maintainers (CRAN status unknown). |
+| [#12](https://github.com/colin-ww/fork--data-dict.yaml/pull/12) | PR `claude/fix-r-readme` | `r/README.md` was the usethis template (`install.packages("testthat")`) and never said what the package is or that the CLI is separate. `datadict` is on CRAN. Replaces issue #11 (closed). |
 | [#4](https://github.com/colin-ww/fork--data-dict.yaml/pull/4) | PR `claude/fix-doc-drift` | Broken anchors in `spec.md`/`validate.md` (verified by a Quarto render); `site/validation.md` renamed to `dev-validation.md` in comments and one test; AGENTS.md lists four crates and no longer mentions a nonexistent `types parquet`; fixtures path. Comments and docs only. |
 
 ## Not filed (see general-code-review.md)
