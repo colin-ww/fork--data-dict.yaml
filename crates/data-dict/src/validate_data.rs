@@ -62,15 +62,18 @@ fn value_rows(
 }
 
 /// Withhold the values of every restricted column an assertion reads, dropping
-/// a row left naming nothing. An assertion names its columns by path, and only
-/// a whole column can be restricted, so the root segment decides.
+/// a row left naming nothing. An assertion names its columns by path (a column
+/// name, then any struct fields, joined with `.`), and only a whole column can
+/// be restricted. A column name may itself hold a dot, so the path is matched
+/// against whole column names rather than split at its first dot.
 fn restrict_assertion_values(table: &Table, values: Vec<ValueRow>) -> (Vec<ValueRow>, bool) {
     let restricted = |path: &str| {
-        let root = path.split('.').next().unwrap_or(path);
-        table
-            .columns
-            .iter()
-            .any(|col| col.name.value == root && is_restricted(col))
+        table.columns.iter().any(|col| {
+            is_restricted(col)
+                && path
+                    .strip_prefix(col.name.value.as_str())
+                    .is_some_and(|rest| rest.is_empty() || rest.starts_with('.'))
+        })
     };
     let mut redacted = false;
     let mut kept = Vec::new();
