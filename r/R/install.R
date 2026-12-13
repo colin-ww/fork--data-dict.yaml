@@ -115,11 +115,11 @@ dd_install <- function(
     )
   }
 
-  dir.create(dd_dir(), recursive = TRUE, showWarnings = FALSE)
+  dir.create(dirname(dest), recursive = TRUE, showWarnings = FALSE)
   if (!file.copy(found, dest, overwrite = TRUE)) {
     stop(
-      "Failed to install the data-dict binary into ",
-      dd_dir(),
+      "Failed to install the data-dict binary to ",
+      dest,
       call. = FALSE
     )
   }
