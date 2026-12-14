@@ -4,9 +4,12 @@
 from __future__ import annotations
 
 import io
+import os
 import stat
 import struct
+import subprocess
 import tarfile
+import sys
 import tempfile
 import unittest
 import zipfile
@@ -180,6 +183,20 @@ class TestBuildWheel(unittest.TestCase):
             self.assertEqual(info.create_system, 3)
             metadata = zf.getinfo("data_dict_yaml-0.1.0.dist-info/METADATA")
             self.assertEqual(metadata.external_attr >> 16, stat.S_IFREG | 0o644)
+
+    @unittest.skipIf(os.name == "nt", "the Windows wheel installs a .exe")
+    def test_pip_installs_the_binary_as_executable(self):
+        wheel = self.build("x86_64-apple-darwin")
+        with tempfile.TemporaryDirectory() as tmp:
+            # --platform lets this host install a wheel built for another.
+            subprocess.run(
+                [sys.executable, "-m", "pip", "install", "--quiet", "--no-deps",
+                 "--no-index", "--disable-pip-version-check",
+                 "--only-binary=:all:", "--platform", "macosx_10_12_x86_64",
+                 "--target", tmp, str(wheel)],
+                check=True,
+            )
+            self.assertTrue(os.access(Path(tmp) / "bin" / "data-dict", os.X_OK))
 
     def test_record_hashes_match_the_payload(self):
         with zipfile.ZipFile(self.build("x86_64-apple-darwin")) as zf:
