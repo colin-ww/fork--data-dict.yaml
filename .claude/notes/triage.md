@@ -33,6 +33,12 @@ Base: `main` at 2c3a081. Repo: https://github.com/colin-ww/fork--data-dict.yaml.
 | [#10](https://github.com/colin-ww/fork--data-dict.yaml/pull/10) | PR `claude/fix-wheel-exec-bit` | `pip install data-dict-yaml` leaves the binary non-executable: `make_wheels.py` stores mode `0o755` without the regular-file bit, which pip requires (uv doesn't). The unit test pinned the buggy value. Found via the user's dotfiles `setup.sh`, which chmods as a workaround; reproduced with pip 24.0 vs uv. Needs a new release to help pip users. |
 | [#9](https://github.com/colin-ww/fork--data-dict.yaml/pull/9) | PR `claude/fix-dd-install-dest` | R `dd_install(dest=)` failed when the destination's parent did not exist, and blamed the default cache dir. Creates the parent; error names `dest`. |
 
+## E. CI
+
+| # | Kind | What |
+|---|---|---|
+| [#13](https://github.com/colin-ww/fork--data-dict.yaml/pull/13) | PR `claude/ci-fmt-check` | CI never ran `cargo fmt --check`. Adds a `fmt` job; main is clean. Clippy left out: 3 `result_large_err` warnings need a maintainer decision (box the error or allow the lint). |
+
 ## D. Docs
 
 | # | Kind | What |

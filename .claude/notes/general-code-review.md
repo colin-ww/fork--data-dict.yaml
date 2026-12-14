@@ -24,6 +24,8 @@ Things I did not think clear-cut enough for a PR or issue. Each says how sure I 
 
 ## R package
 
+- `dd_install()` prints the CLI version only on a fresh install; when it finds an existing binary, and in `dd_validate_data()`, nothing says which CLI version ran. Nice to have: a version line (or a check that the CLI is not older than the package).
+- No mirror/URL override for `dd_install()`: matters on air-gapped machines (use a PyPI mirror and the `PATH` instead).
 - `dd_install(version=)` is ignored if a binary already exists (silently returns the old one).
 
 ## Repo hygiene

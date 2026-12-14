@@ -40,7 +40,7 @@ Store `stat.S_IFREG | mode` (`0o100755` / `0o100644`) in `external_attr`. Checke
 
 ## Tests
 
-`test_binary_is_executable` asserted the buggy `0o755`, so it passed. It now expects `S_IFREG | 0o755` (and `S_IFREG | 0o644` for the metadata). It fails without the fix. `python3 -m unittest discover -s tools/pypi`: 22 tests pass.
+`test_binary_is_executable` asserted the buggy `0o755`, so it passed. It now expects `S_IFREG | 0o755` (and `S_IFREG | 0o644` for the metadata). It fails without the fix. A new test also builds a wheel and installs it with pip (`--target`, offline, `--platform` so any host can install it) and checks the binary is executable; it fails without the fix too. `python3 -m unittest discover -s tools/pypi`: 23 tests pass.
 
 Already-published wheels (0.0.1–0.0.3) keep the bug, so a new release is needed for pip users to benefit.
 
@@ -413,4 +413,26 @@ Those are values of the restricted domain, printed to the terminal, the `--json`
 * Or leave it as the author's responsibility (mark both columns) and say so in `spec.md#display`; a validator warning when an FK and its PK disagree would also work.
 
 AGENTS.md's rule ("no value the data held may ever appear in tool output") reads as favouring the first, but it extends `display` semantics beyond the column it is written on, so I left it as an issue.
+````
+
+---
+
+## PR (fork #13)
+
+**Title:** Check formatting in CI
+
+**Description:**
+
+````markdown
+## Problem
+
+CI builds and tests but never checks formatting, so unformatted code can reach `main`. `main` is currently clean under `cargo fmt --all --check`, so the check would pass today and keep it that way.
+
+## Change
+
+A `fmt` job in `test-crates.yaml` that runs `cargo fmt --all --check` on `ubuntu-latest` with the stable toolchain's `rustfmt`. It needs no build, so it finishes in seconds.
+
+Not included: `cargo clippy`. `main` has three `result_large_err` warnings (`translate.rs`, two in `validate_spec.rs`), so a `-D warnings` job would fail until those are fixed or explicitly allowed. That is a design choice (box the error, or allow the lint) left to the maintainers.
+
+This change was prepared with Claude Code (AI assistance). I reproduced the problem and ran the tests described above.
 ````
