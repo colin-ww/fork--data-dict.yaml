@@ -55,3 +55,7 @@ bash .claude/harness/cli-probes.sh
 - Checked the user's dotfiles setup script (colin-ww/dotfiles, read only): it chmods PyPI-installed binaries because pip drops the exec bit of `data-dict-yaml` 0.0.3. Reproduced (pip 24.0: `-rw-r--r--`; uv: `-rwxr-xr-x`), fixed in PR #10. `pipx` not tested (uses pip, so probably affected).
 - `dd_install()` on main downloads, checksums and runs the real 0.0.3 binary on Linux x86-64 (not tested on macOS/Windows/ARM).
 - Upstream history: 50 commits, 2026-08-10 to 2026-11-26, mostly two Posit authors; 4 carry a Claude co-author trailer.
+- Fork Actions: first workflows ran 2026-12-14 on PR #13 (no run existed for earlier branches; Actions were evidently off or the pushes predated enabling). `Publish to PyPI` fired on `workflow_run` in the fork and was skipped.
+- Built a wheel with the fixed `make_wheels.py` from the real 0.0.3 binary; plain pip installs it executable and `validate-spec` runs.
+- `pak::pak("tidyverse/data-dict/r")` and the fork equivalent fail in the sandbox with GitHub 403 (API access); `remotes::install_git(..., subdir = \"r\", ref = \"claude/fix-r-readme\")` works.
+- Upstream has no CONTRIBUTING, SECURITY, or issue/PR templates in the repo. Upstream issue search found related #264 (closed) and PR #218 (closed).

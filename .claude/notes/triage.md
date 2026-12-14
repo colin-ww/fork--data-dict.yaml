@@ -18,6 +18,8 @@ Base: `main` at 2c3a081. Repo: https://github.com/colin-ww/fork--data-dict.yaml.
 | [#2](https://github.com/colin-ww/fork--data-dict.yaml/pull/2) | PR `claude/fix-unsafe-link-urls` | Prose markdown `[x](javascript:…)` and images became live `href`/`src` in rendered HTML. Unsafe schemes now map to `#`; `site/export.md` updated. | open |
 | [#7](https://github.com/colin-ww/fork--data-dict.yaml/issues/7) | issue | D05 prints foreign-key values that reference a restricted primary key; `export-data` / `render-spec` also show the unmarked child column's profile values. Needs a decision (propagate restriction? withhold?) and spec text. | open |
 
+| [#15](https://github.com/colin-ww/fork--data-dict.yaml/issues/15) | issue | Design suggestion: one helper for "is this restricted?" (11 call sites today) plus a canary integration test (the harness idea in Rust). Upstream #218 and #264 are related. |
+
 ## B. Spec and implementation drift
 
 | # | Kind | What |
@@ -32,6 +34,12 @@ Base: `main` at 2c3a081. Repo: https://github.com/colin-ww/fork--data-dict.yaml.
 | [#3](https://github.com/colin-ww/fork--data-dict.yaml/pull/3) | PR `claude/fix-load-bom-and-errors` | A UTF-8 BOM broke parsing; I/O and parse errors from `load`/`load_str` did not name the file. |
 | [#10](https://github.com/colin-ww/fork--data-dict.yaml/pull/10) | PR `claude/fix-wheel-exec-bit` | `pip install data-dict-yaml` leaves the binary non-executable: `make_wheels.py` stores mode `0o755` without the regular-file bit, which pip requires (uv doesn't). The unit test pinned the buggy value. Found via the user's dotfiles `setup.sh`, which chmods as a workaround; reproduced with pip 24.0 vs uv. Needs a new release to help pip users. |
 | [#9](https://github.com/colin-ww/fork--data-dict.yaml/pull/9) | PR `claude/fix-dd-install-dest` | R `dd_install(dest=)` failed when the destination's parent did not exist, and blamed the default cache dir. Creates the parent; error names `dest`. |
+
+## F. Project hygiene
+
+| # | Kind | What |
+|---|---|---|
+| [#16](https://github.com/colin-ww/fork--data-dict.yaml/issues/16) | issue | Lifecycle badge / maturity wording in READMEs; align CLI 0.0.3, R 0.1.0, spec 0.1.0. |
 
 ## E. CI
 

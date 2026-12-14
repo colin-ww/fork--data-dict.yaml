@@ -436,3 +436,48 @@ Not included: `cargo clippy`. `main` has three `result_large_err` warnings (`tra
 
 This change was prepared with Claude Code (AI assistance). I reproduced the problem and ran the tests described above.
 ````
+
+---
+
+## Issue (fork #15)
+
+**Title:** Route every restricted-column decision through one helper, and test it with canary values
+
+**Body:**
+
+````markdown
+## Problem
+
+`display: restricted` promises that no data-derived value reaches tool output. Whether a column is restricted is decided separately at 11 call sites (`is_restricted` / `restrict()` in `validate_data.rs` and `export.rs`), each starting from a column name or path. Three leaks found so far came from that duplication, not from the rule itself:
+
+- a restricted column whose name contains a `.` (assertion values were keyed by the joined path and split on the first `.`);
+- fields of a restricted struct column (the profile was restricted for the root column only);
+- a foreign key that references a restricted primary key (the child column isn't marked, so its orphan values and profile print).
+
+Related earlier work: #218 (enforce `display: restricted` in export, validate-data and render) and #264.
+
+## Suggestion
+
+- One type or function answers "is this path restricted?" (root column and every nested path, resolved once per table), and every output path (diagnostic values, JSON report, export profiles, render) asks it. New outputs then can't forget to.
+- A regression test that plants marker values (for example `CANARY-…`) in restricted columns only, runs `validate-data`, `render-report`, `export-data` and `render-spec`, and fails if any marker appears in any output. I have such a script (Python plus the DuckDB CLI); it could become a Rust integration test using the existing parquet writer in the tests.
+
+I haven't started on the refactor, since it touches the core invariant. Happy to open a PR if you want one.
+````
+
+---
+
+## Issue (fork #16)
+
+**Title:** Show the project's maturity (lifecycle badge) in the READMEs
+
+**Body:**
+
+````markdown
+## Suggestion
+
+Say how early the project is where people first land. Today the "Early preview" pill is on the site's index page and PyPI marks the package Alpha, but the README, the R package README and `DESCRIPTION` don't.
+
+R convention is a lifecycle badge ([stages](https://lifecycle.r-lib.org/articles/stages.html)): `usethis::use_lifecycle_badge("experimental")` adds it to a README. The stage itself is a maintainers' call, so this is an issue, not a PR.
+
+Also worth aligning: the CLI is 0.0.3, the R package 0.1.0, the spec 0.1.0.
+````
